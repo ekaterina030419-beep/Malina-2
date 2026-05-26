@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест-драйв вашего участка | Малина Гарден</title>
+    <style>
+        /* БАЗОВЫЕ НАСТРОЙКИ И ЦВЕТА */
+        :root {
+            --bg-dark-green: #08140C;
+            --magenta: #D81B60;
+            --magenta-glow: rgba(216, 27, 96, 0.5);
+            --text-main: #FFFFFF;
+            --text-muted: #E0E0E0;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- ФОН С ФОТОГРАФИЕЙ ЗОНЫ БАРБЕКЮ --- */
+        .bg-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            /* Надежная постоянная ссылка на красивое фото сада с газоном и дорожкой */
+            background-image: 
+                linear-gradient(rgba(8, 20, 12, 0.85), rgba(8, 20, 12, 0.95)), 
+                url('https://images.unsplash.com/photo-1558904541-efa843a96f09?auto=format&fit=crop&q=80&w=1920');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Мягкие акценты */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.25;
+            pointer-events: none;
+        }
+        .orb-1 { width: 400px; height: 400px; background: var(--magenta); top: -100px; right: -100px; }
+        .orb-2 { width: 300px; height: 300px; background: #00E676; bottom: -50px; left: -50px; }
+
+        /* --- ЛОГОТИП БРЕНДА --- */
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            fill: none;
+            /* Иконка малины белого цвета */
+            stroke: #FFFFFF;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        .brand-text-container {
+            display: flex;
+            align-items: center;
+            text-align: center;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.2;
+            /* Текст цвета манджента */
+            color: var(--magenta);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- ОСНОВНАЯ СЕТКА --- */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            padding: 30px 20px;
+            min-height: 100vh;
+            justify-content: center; 
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            animation: fadeIn 0.5s ease forwards;
+            margin: auto 0; 
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-15px); }
+        }
+
+        /* --- GLASSMORPHISM ПЛАШКИ --- */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 35px 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            position: relative;
+        }
+
+        /* --- ТИПОГРАФИКА --- */
+        .gradient-title {
+            /* Зеленый градиент для главного заголовка */
+            background: linear-gradient(135deg, #00E676 0%, #B2FF59 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            line-height: 1.3;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #FFFFFF;
+            line-height: 1.4;
+        }
+
+        p {
+            font-size: 15px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .step-counter {
+            font-size: 13px;
+            color: var(--magenta);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        /* --- КНОПКИ --- */
+        .btn {
+            background: var(--magenta);
+            color: #FFF;
+            border: none;
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px var(--magenta-glow);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        .btn:hover, .btn:active {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(216, 27, 96, 0.7);
+            background: #E91E63;
+        }
+
+        /* Прогресс-бар */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--magenta);
+            width: 0%;
+            transition: width 0.4s ease;
+            border-radius: 3px;
+        }
+
+        /* Варианты ответов */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 14.5px;
+            font-weight: 500;
+            color: #FFF;
+        }
+
+        .option:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        .option-marker {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.4);
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Комментарий эксперта */
+        .expert-comment {
+            background: rgba(216, 27, 96, 0.1);
+            border: 1px solid rgba(216, 27, 96, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+            display: none;
+            position: relative;
+        }
+
+        .expert-comment-title {
+            color: var(--magenta);
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .expert-comment-text {
+            color: #FFF;
+            font-size: 14px;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* --- ЭКРАН РЕЗУЛЬТАТОВ --- */
+        .result-circle-container {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 25px;
+            position: relative;
+        }
+
+        .result-circle {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .percentage-text {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 800;
+            color: #FFF;
+        }
+
+        .percentage-text span {
+            font-size: 18px;
+            color: var(--magenta);
+            margin-left: 2px;
+        }
+
+        .verdict-box {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .verdict-title {
+            color: var(--magenta);
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .cta-headline {
+            font-size: 20px;
+            font-weight: 700;
+            color: #FFF;
+            margin-bottom: 15px;
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        @media (max-width: 400px) {
+            .glass-panel { padding: 25px 20px; }
+            .gradient-title { font-size: 22px; }
+            h2 { font-size: 16px; }
+            .option { padding: 14px 16px; font-size: 14px; }
+            .btn { padding: 15px 20px; }
+            .brand-title { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-container">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <div class="app-container">
+        
+        <!-- ЭКРАН 1: СТАРТ -->
+        <div class="screen active" id="screen-start">
+            <div class="glass-panel">
+                
+                <!-- ЛОГОТИП: Белая малина и надпись цветом манджента -->
+                <div class="brand-header">
+                    <svg class="brand-icon" viewBox="0 0 24 24">
+                        <path d="M12 22C16 22 19 18 19 14C19 10 16 7 12 7C8 7 5 10 5 14C5 18 8 22 12 22Z" fill="rgba(255, 255, 255, 0.2)" />
+                        <circle cx="12" cy="11" r="2" fill="#FFFFFF"/>
+                        <circle cx="9" cy="14" r="2" fill="#FFFFFF"/>
+                        <circle cx="15" cy="14" r="2" fill="#FFFFFF"/>
+                        <circle cx="12" cy="17" r="2" fill="#FFFFFF"/>
+                        <path d="M12 7C12 7 10 3 8 3C8 3 10 5 11 7" />
+                        <path d="M12 7C12 7 14 3 16 3C16 3 14 5 13 7" />
+                    </svg>
+                    <div class="brand-text-container">
+                        <div class="brand-title">МАЛИНА ГАРДЕН — СТУДИЯ ЛАНДШАФТНОГО ДИЗАЙНА</div>
+                    </div>
+                </div>
+
+                <div class="gradient-title">Готовы ли вы создать сад своими руками?</div>
+                <p style="color: #FFF; font-size: 15px; text-align: center;">Привет! Если вы читаете этот чек-лист, значит, вы планируете благоустроить свой участок.</p>
+                <p style="text-align: center;">Кажется, что это просто: посадить растения, посеять газон, проложить дорожки. Но ландшафтный дизайн - это серьезная инженерная и планировочная работа. Пройдите этот короткий тест, чтобы понять, готовы ли вы сделать всё самостоятельно.</p>
+                <button class="btn" onclick="startQuiz()" style="margin-top: 20px;">Начать чек-лист</button>
+            </div>
+        </div>
+
+        <!-- ЭКРАН 2: ОПРОС -->
+        <div class="screen" id="screen-quiz">
+            <div class="glass-panel">
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                
+                <span class="step-counter" id="question-counter">Шаг 1 / 4</span>
+                <h2 id="question-text">Вопрос</h2>
+                
+                <div class="options-grid" id="options-container">
+                    <!-- Сюда подгружаются ответы -->
+                </div>
+
+                <!-- Комментарий эксперта -->
+                <div class="expert-comment" id="expert-comment">
+                    <div class="expert-comment-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        Надя:
+                    </div>
+                    <p class="expert-comment-text" id="comment-text">Текст комментария</p>
+                </div>
+
+                <button class="btn" id="next-btn" onclick="nextQuestion()" style="opacity: 0.5; pointer-events: none; margin-top: 25px;">Выбрать ответ</button>
+            </div>
+        </div>
+
+        <!-- ЭКРАН 3: ЗАГРУЗКА -->
+        <div class="screen" id="screen-loading">
+            <div class="glass-panel" style="text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 60px 30px;">
+                <div style="width: 60px; height: 60px; border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--magenta); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 25px;"></div>
+                <h2 style="margin-bottom: 10px;">Анализирую ваши ответы...</h2>
+                <p style="font-size: 15px; color: var(--magenta); margin: 0; font-weight: 500;" id="loading-text">Считаем риски: 0%</p>
+                <style>
+                    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+                </style>
+            </div>
+        </div>
+
+        <!-- ЭКРАН 4: РЕЗУЛЬТАТ -->
+        <div class="screen" id="screen-result">
+            <div class="glass-panel">
+                
+                <div class="result-circle-container">
+                    <svg class="result-circle" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.1)" stroke-width="8" fill="none"></circle>
+                        <circle cx="50" cy="50" r="40" stroke="var(--magenta)" stroke-width="8" fill="none" stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" id="result-circle-path" style="transition: stroke-dashoffset 1.5s ease-out;"></circle>
+                    </svg>
+                    <div class="percentage-text" id="result-score">0<span>%</span></div>
+                </div>
+
+                <div class="verdict-box">
+                    <div class="verdict-title" id="result-title">Вердикт</div>
+                    <p id="result-desc" style="margin:0; font-size: 14.5px; color: #FFF; line-height: 1.5;">Описание</p>
+                </div>
+                
+                <div class="cta-headline">Хватит гадать и рисковать бюджетом!</div>
+                <p style="font-size: 15px; color: #E0E0E0; text-align: center; margin-bottom: 25px;">
+                    Спланируйте свой идеальный участок без лишних трат и ошибок - запишитесь на консультацию прямо сейчас.
+                </p>
+
+                <a href="https://t.me/Gorbunova_Nadezhda" class="btn" target="_blank">Записаться на консультацию</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Знаете ли вы тип почвы на вашем участке, уровень грунтовых вод и как отвести воду после сильных дождей?",
+                options: [
+                    { text: "А. Да, у меня есть топосъемка, я знаю, как правильно распределить воду.", score: 0 },
+                    { text: "Б. Примерно понимаю, где скапливается вода, прокопаю там дренаж.", score: 10 },
+                    { text: "В. Не думал об этом. Вода сама впитается в землю.", score: 20 }
+                ],
+                comment: "Ошибка в дренаже стоит очень дорого. Если вода не уходит, газон вымокает, а корни растений гниют. Переделывать это - значит перекапывать готовый сад."
+            },
+            {
+                question: "Представьте: вы посадили дорогие туи, а они начали желтеть. Что будете делать?",
+                options: [
+                    { text: "А. Сразу вызову специалиста, чтобы спасти растения.", score: 0 },
+                    { text: "Б. Пойду искать советы на форумах и куплю удобрения.", score: 15 },
+                    { text: "В. Наверное, просто не прижились. Весной куплю новые.", score: 20 }
+                ],
+                comment: "Растения могут желтеть по разным причинам: залив, вредители, не та кислотность почвы. Лечить вслепую по советам из сети - риск потерять и время, и сами деревья."
+            },
+            {
+                question: "Как вы будете подбирать растения для участка?",
+                options: [
+                    { text: "А. С учетом типа почвы, освещенности и того, как они разрастутся через 5-10 лет.", score: 0 },
+                    { text: "Б. Выберу в питомнике то, что красиво выглядит сейчас.", score: 10 },
+                    { text: "В. Посажу то, что посоветуют в интернете или соседи.", score: 20 }
+                ],
+                comment: "Маленький саженец из питомника через пару лет может закрыть вам окна или задавить соседние цветы. Растения нужно подбирать с учетом их роста в перспективе."
+            },
+            {
+                question: "Готовы ли вы потратить свои выходные и отпуск на физический труд, закупку материалов и контроль рабочих?",
+                options: [
+                    { text: "А. Да, я готов полностью посвятить свое время строительству.", score: 5 },
+                    { text: "Б. Найму рабочих и буду просто говорить им, что делать.", score: 20 },
+                    { text: "В. Нет, я хочу, чтобы работы были выполнены профессионально, а я мог отдыхать.", score: 0 }
+                ],
+                comment: "Самостоятельная стройка отнимает все силы. А рабочие без надзора и четкого проекта часто делают ошибки, которые потом сложно и дорого исправлять."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = []; 
+
+        const screens = {
+            'start': document.getElementById('screen-start'),
+            'quiz': document.getElementById('screen-quiz'),
+            'loading': document.getElementById('screen-loading'),
+            'result': document.getElementById('screen-result')
+        };
+
+        function switchScreen(hideId, showId) {
+            if (screens[hideId]) {
+                screens[hideId].style.animation = 'slideOut 0.4s ease forwards';
+                setTimeout(() => {
+                    screens[hideId].classList.remove('active');
+                    screens[hideId].style.animation = '';
+                    if (screens[showId]) {
+                        screens[showId].classList.add('active');
+                    }
+                    window.scrollTo(0, 0);
+                }, 400);
+            }
+        }
+
+        function startQuiz() {
+            switchScreen('start', 'quiz');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question-counter').innerText = `Вопрос ${currentQuestion + 1} / ${questions.length}`;
+            document.getElementById('question-text').innerText = q.question;
+            
+            const progress = (currentQuestion / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            
+            const optionsContainer = document.getElementById('options-container');
+            if (optionsContainer) {
+                optionsContainer.innerHTML = '';
+                q.options.forEach((opt, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'option';
+                    div.onclick = function() { selectOption(index); };
+                    
+                    if (userAnswers[currentQuestion] === index) {
+                        div.style.borderColor = 'var(--magenta)';
+                        div.style.background = 'rgba(216,27,96,0.15)';
+                        div.innerHTML = `
+                            <div class="option-marker" style="background: var(--magenta); border-color: var(--magenta);">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            </div>
+                            <div>${opt.text}</div>
+                        `;
+                    } else {
+                        div.innerHTML = `
+                            <div class="option-marker"></div>
+                            <div>${opt.text}</div>
+                        `;
+                    }
+                    
+                    optionsContainer.appendChild(div);
+                });
+            }
+
+            const commentBox = document.getElementById('expert-comment');
+            if (commentBox) {
+                if (userAnswers[currentQuestion] === undefined) {
+                    commentBox.style.display = 'none';
+                }
+            }
+            
+            const nextBtn = document.getElementById('next-btn');
+            if (nextBtn) {
+                if (userAnswers[currentQuestion] !== undefined) {
+                    nextBtn.style.opacity = '1';
+                    nextBtn.style.pointerEvents = 'auto';
+                    nextBtn.innerText = currentQuestion < questions.length - 1 ? 'Дальше' : 'Узнать результат';
+                } else {
+                    nextBtn.style.opacity = '0.5';
+                    nextBtn.style.pointerEvents = 'none';
+                    nextBtn.innerText = 'Выберите вариант';
+                }
+            }
+            
+            window.scrollTo(0, 0);
+        }
+
+        function selectOption(index) {
+            userAnswers[currentQuestion] = index;
+            const q = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((opt, i) => {
+                const marker = opt.querySelector('.option-marker');
+                if (i === index) {
+                    opt.style.borderColor = 'var(--magenta)';
+                    opt.style.background = 'rgba(216,27,96,0.2)';
+                    if (marker) {
+                        marker.style.background = 'var(--magenta)';
+                        marker.style.borderColor = 'var(--magenta)';
+                        marker.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                    }
+                } else {
+                    opt.style.borderColor = 'rgba(255,255,255,0.15)';
+                    opt.style.background = 'rgba(255,255,255,0.05)';
+                    if (marker) {
+                        marker.style.background = 'transparent';
+                        marker.style.borderColor = 'rgba(255,255,255,0.4)';
+                        marker.innerHTML = '';
+                    }
+                }
+            });
+
+            const commentBox = document.getElementById('expert-comment');
+            const commentText = document.getElementById('comment-text');
+            if (commentBox && commentText) {
+                commentText.innerText = q.comment;
+                commentBox.style.display = 'block';
+            }
+
+            const nextBtn = document.getElementById('next-btn');
+            if (nextBtn) {
+                nextBtn.style.opacity = '1';
+                nextBtn.style.pointerEvents = 'auto';
+                nextBtn.innerText = currentQuestion < questions.length - 1 ? 'Дальше' : 'Узнать результат';
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                analyzeResults();
+            }
+        }
+
+        function analyzeResults() {
+            score = 0;
+            for(let i = 0; i < userAnswers.length; i++) {
+                if (userAnswers[i] !== undefined) {
+                    score += questions[i].options[userAnswers[i]].score;
+                }
+            }
+
+            switchScreen('quiz', 'loading');
+            
+            let percent = 0;
+            const textEl = document.getElementById('loading-text');
+            
+            const interval = setInterval(() => {
+                percent += Math.floor(Math.random() * 15) + 5;
+                if (percent >= 100) percent = 100;
+                
+                if (textEl) {
+                    textEl.innerText = `Считаем риски: ${percent}%`;
+                }
+                
+                if (percent >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        showFinalResult();
+                    }, 600);
+                }
+            }, 200);
+        }
+
+        function showFinalResult() {
+            switchScreen('loading', 'result');
+            
+            const maxScore = 80; 
+            const riskLevel = Math.min(100, Math.round((score / maxScore) * 100));
+            
+            const scoreEl = document.getElementById('result-score');
+            const circleEl = document.getElementById('result-circle-path');
+            const titleEl = document.getElementById('result-title');
+            const descEl = document.getElementById('result-desc');
+            
+            if (scoreEl) {
+                let currentNum = 0;
+                const numInterval = setInterval(() => {
+                    currentNum += 2;
+                    if (currentNum >= riskLevel) {
+                        currentNum = riskLevel;
+                        clearInterval(numInterval);
+                    }
+                    scoreEl.innerHTML = `${currentNum}<span>%</span>`;
+                }, 20);
+            }
+            
+            if (circleEl) {
+                const dashArray = 251.2; 
+                setTimeout(() => {
+                    const offset = dashArray - (dashArray * riskLevel) / 100;
+                    circleEl.style.strokeDashoffset = offset;
+                }, 100);
+            }
+
+            if (titleEl && descEl && circleEl) {
+                if (riskLevel <= 25) {
+                    titleEl.innerText = "Риск ошибок: Низкий";
+                    titleEl.style.color = "#00E676";
+                    circleEl.style.stroke = "#00E676";
+                } else if (riskLevel <= 60) {
+                    titleEl.innerText = "Риск ошибок: Средний";
+                    titleEl.style.color = "#FF9100";
+                    circleEl.style.stroke = "#FF9100";
+                } else {
+                    titleEl.innerText = "Риск ошибок: Высокий!";
+                    titleEl.style.color = "var(--magenta)";
+                    circleEl.style.stroke = "var(--magenta)";
+                }
+                
+                descEl.innerText = "Самостоятельный ландшафтный дизайн часто приводит к ошибкам: вода скапливается на газоне, растения не приживаются, а пространство используется нерационально. Исправление этих недочетов требует дополнительных затрат.";
+            }
+        }
+    </script>
+</body>
+</html>
